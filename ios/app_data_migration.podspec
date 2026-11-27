@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'app_data_migration'
-  s.version          = '0.0.1-dev.1'
+  s.version          = '0.0.1-dev.2'
   s.summary          = 'Flutter integration for system app data transfer.'
   s.description      = 'Stages Android exports and exposes payloads received by the iOS migration extension.'
   s.license          = { :type => 'MIT', :file => '../LICENSE' }

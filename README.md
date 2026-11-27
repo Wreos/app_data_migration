@@ -5,10 +5,12 @@ system device transfer. Your app defines the data format and which records and
 files to export. Android Auto Backup delivers the export to an iOS App Migration
 Extension.
 
+[Package on pub.dev](https://pub.dev/packages/app_data_migration)
+
 ## Installation
 
 ```sh
-flutter pub add app_data_migration:^0.0.1-dev.1
+flutter pub add app_data_migration:^0.0.1-dev.2
 ```
 
 This development release supports **Android → iPhone**. System transfer requires
