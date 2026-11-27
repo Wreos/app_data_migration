@@ -9,7 +9,7 @@ the restored data.
 ## Installation
 
 ```sh
-flutter pub add app_data_migration:^0.0.1-dev.3
+flutter pub add app_data_migration:^0.0.1-dev.4
 ```
 
 This development release implements **Android ↔ iPhone**. System transfer requires
@@ -17,6 +17,18 @@ iOS 26.3 or later, a compatible Android device, and an app pair configured for O
 data transfer. Android exposes the cross-platform backup API from Android 16
 QPR2 (API 36.1). Use an Xcode SDK that includes AppMigrationKit to build the
 extension. [Android requirements][android] · [Apple requirements][apple-setup]
+
+## Agent setup skill
+
+Run this command in the Flutter project that depends on the package.
+
+```sh
+dart run skills@ get app_data_migration
+```
+
+Ask your agent to use `app-data-migration-setup` to integrate system transfer
+in both directions. The skill covers native setup and the app's export and
+startup import. [Flutter package skills][package-skills]
 
 ## Android setup
 
@@ -107,3 +119,4 @@ and `resourcesVersion` in the iOS extension.
 [android]: https://developer.android.com/identity/data/autobackup#configure-cross-platform-transfers
 [android-agent]: https://developer.android.com/identity/data/autobackup#handle-cross-platform-transfers-in-backupagent
 [apple-setup]: https://developer.apple.com/help/app-store-connect/manage-your-team/set-up-os-data-transfer/
+[package-skills]: https://dart.dev/tools/pub/package-skills
