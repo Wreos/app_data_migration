@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="migration/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="migration/" />
+    </device-transfer>
+    <cross-platform-transfer platform="ios">
+        <platform-specific-params
+            bundleId="dev.fluttermigration.appDataMigrationExample"
+            teamId="ABCDE12345"
+            contentVersion="1" />
+        <include domain="file" path="migration/payload.zip" />
+    </cross-platform-transfer>
+</data-extraction-rules>

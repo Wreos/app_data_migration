@@ -1,0 +1,24 @@
+name: app_data_migration_example
+description: Demonstrates migrating a Flutter note and its JPEG attachment.
+publish_to: none
+version: 0.0.1+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  app_data_migration:
+    path: ../
+  archive: ^4.0.7
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/sample.jpg

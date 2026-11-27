@@ -1,0 +1,29 @@
+name: app_data_migration
+description: Flutter plugin for transferring app-owned local data from Android to iPhone using Android Auto Backup and Apple AppMigrationKit.
+version: 0.0.1-dev.1
+topics:
+  - data-migration
+  - backup
+  - appmigrationkit
+
+environment:
+  sdk: ^3.13.5
+  flutter: '>=3.47.7'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.fluttermigration.app_data_migration
+        pluginClass: AppDataMigrationPlugin
+      ios:
+        pluginClass: AppDataMigrationPlugin
