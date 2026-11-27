@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:app_data_migration/app_data_migration.dart';
@@ -33,6 +32,7 @@ class _NotePageState extends State<NotePage> {
   final _migration = const AppDataMigration();
   final _editor = TextEditingController(text: 'A note for my new phone');
   MigrationNote? _note;
+  bool _imported = false;
   String? _error;
   bool _busy = true;
 
@@ -50,11 +50,11 @@ class _NotePageState extends State<NotePage> {
 
   Future<void> _load() async {
     try {
-      final file = Platform.isAndroid
-          ? await _migration.preparedExport()
-          : await _migration.receivedImport();
+      final staged = await _migration.preparedExport();
+      final file = staged ?? await _migration.receivedImport();
       if (file == null) return;
-      final note = MigrationNote.decode(await file.readAsBytes());
+      final payload = await file.readAsBytes();
+      final note = MigrationNote.decode(payload);
       final codec = await ui.instantiateImageCodec(note.attachment);
       try {
         final frame = await codec.getNextFrame();
@@ -62,9 +62,13 @@ class _NotePageState extends State<NotePage> {
       } finally {
         codec.dispose();
       }
+      if (staged == null) await _migration.stageExport(payload);
       if (!mounted) return;
       _editor.text = note.text;
-      setState(() => _note = note);
+      setState(() {
+        _note = note;
+        _imported = staged == null;
+      });
     } on Exception {
       if (mounted) {
         setState(() => _error = 'Could not read the note and its attachment.');
@@ -91,7 +95,12 @@ class _NotePageState extends State<NotePage> {
         asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
       );
       await _migration.stageExport(note.encode());
-      if (mounted) setState(() => _note = note);
+      if (mounted) {
+        setState(() {
+          _note = note;
+          _imported = false;
+        });
+      }
     } on Exception {
       if (mounted) setState(() => _error = 'Could not save the note.');
     } finally {
@@ -111,24 +120,22 @@ class _NotePageState extends State<NotePage> {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                if (Platform.isAndroid) ...[
-                  TextField(
-                    controller: _editor,
-                    enabled: !_busy,
-                    decoration: const InputDecoration(labelText: 'Note'),
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: _busy ? null : _save,
-                    child: const Text('Save note with attachment'),
-                  ),
-                ],
+                TextField(
+                  controller: _editor,
+                  enabled: !_busy,
+                  decoration: const InputDecoration(labelText: 'Note'),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: _busy ? null : _save,
+                  child: const Text('Save note with attachment'),
+                ),
                 if (_busy) const LinearProgressIndicator(),
                 if (_error case final error?) Text(error),
                 if (note != null) ...[
                   const SizedBox(height: 24),
                   Text(
-                    Platform.isAndroid ? 'Ready for transfer' : 'Imported note',
+                    _imported ? 'Imported note' : 'Ready for transfer',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
@@ -138,8 +145,7 @@ class _NotePageState extends State<NotePage> {
                     note.attachment,
                     semanticLabel: 'Note attachment',
                   ),
-                ] else if (Platform.isIOS && !_busy && _error == null)
-                  const Text('No imported note.'),
+                ],
               ],
             ),
           ),

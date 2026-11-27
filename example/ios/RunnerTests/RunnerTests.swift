@@ -1,29 +1,33 @@
-import Flutter
-import UIKit
+import Foundation
 import XCTest
 
-// If your plugin has been explicitly set to "type: .dynamic" in the Package.swift,
-// you will need to add your plugin as a dependency of RunnerTests within Xcode.
+final class RunnerTests: XCTestCase {
+  @available(iOS 26.3, *)
+  func testAndroidExportStagesOnlyTheOutgoingPayloadAtTheAndroidPath() async throws {
+    let files = FileManager.default
+    let root = files.temporaryDirectory.appending(path: UUID().uuidString)
+    let migrationFolder = root.appending(path: "app_data_migration")
+    let outgoing = migrationFolder.appending(path: "outgoing")
+    try files.createDirectory(at: outgoing, withIntermediateDirectories: true)
+    defer { try? files.removeItem(at: root) }
 
-@testable import app_data_migration
-
-// This demonstrates a simple unit test of the Swift portion of this plugin's implementation.
-//
-// See https://developer.apple.com/documentation/xctest for more information about using XCTest.
-
-class RunnerTests: XCTestCase {
-
-  func testGetPlatformVersion() {
-    let plugin = AppDataMigrationPlugin()
-
-    let call = FlutterMethodCall(methodName: "getPlatformVersion", arguments: [])
-
-    let resultExpectation = expectation(description: "result block must be called.")
-    plugin.handle(call) { result in
-      XCTAssertEqual(result as! String, "iOS " + UIDevice.current.systemVersion)
-      resultExpectation.fulfill()
+    let export = AndroidMigrationExport(applicationSupportDirectory: root)
+    try Data([0x44]).write(to: migrationFolder.appending(path: "payload.zip"))
+    XCTAssertEqual(export.sizeEstimate, 0)
+    try await export.appendPayload { _, _ in
+      XCTFail("The import must stay out of the export.")
     }
-    waitForExpectations(timeout: 1)
-  }
 
+    let payload = Data([0x50, 0x4b, 0x03, 0x04, 0x65])
+    try payload.write(to: outgoing.appending(path: "payload.zip"), options: .atomic)
+    XCTAssertEqual(export.sizeEstimate, payload.count)
+
+    var entryCount = 0
+    try await export.appendPayload { source, path in
+      entryCount += 1
+      XCTAssertEqual(path, "app/files/migration/payload.zip")
+      XCTAssertEqual(try Data(contentsOf: source), payload)
+    }
+    XCTAssertEqual(entryCount, 1)
+  }
 }

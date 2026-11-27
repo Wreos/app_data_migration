@@ -7,11 +7,12 @@ class AppDataMigrationPlugin : FlutterPlugin {
     private lateinit var channel: MethodChannel
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        val filesDirectory = binding.applicationContext.filesDir
+        val context = binding.applicationContext
         channel = MethodChannel(binding.binaryMessenger, "app_data_migration")
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
-                "getAndroidFilesDirectory" -> result.success(filesDirectory.absolutePath)
+                "getAndroidFilesDirectory" -> result.success(context.filesDir.absolutePath)
+                "getAndroidNoBackupDirectory" -> result.success(context.noBackupFilesDir.absolutePath)
                 else -> result.notImplemented()
             }
         }

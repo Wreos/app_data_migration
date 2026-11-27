@@ -4,12 +4,29 @@ import ExtensionFoundation
 import Foundation
 
 @main
-final class AppMigrationHandler: ResourcesImporting {
+final class AppMigrationHandler: ResourcesImporting, ResourcesExporting {
     let resourcesImportProgress = Progress(totalUnitCount: 1)
+    let resourcesVersion = "1"
+    let resourcesCompressible = false
+
+    private var androidExport: AndroidMigrationExport {
+        AndroidMigrationExport(applicationSupportDirectory: appContainer.applicationSupportDirectory)
+    }
+
+    var resourcesSizeEstimate: Int {
+        androidExport.sizeEstimate
+    }
+
+    func exportResources(to archiver: sending ResourcesArchiver, request: MigrationRequest) async throws {
+        guard request.destinationPlatform == .android else { return }
+        try await androidExport.appendPayload { source, path in
+            try await archiver.appendItem(at: source, pathInArchive: path)
+        }
+    }
 
     func importResources(at url: URL, request: ResourcesImportRequest) async throws {
         let manager = FileManager.default
-        let source = url.appending(path: "app/files/migration/payload.zip")
+        let source = url.appending(path: AndroidMigrationExport.archivePath)
         guard manager.fileExists(atPath: source.path) else {
             resourcesImportProgress.completedUnitCount = 1
             return

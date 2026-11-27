@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "dev.fluttermigration.app_data_migration_example"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk {
+        version = release(37)
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -19,6 +21,7 @@ android {
         applicationId = "dev.fluttermigration.app_data_migration_example"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -46,4 +49,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("junit:junit:4.13.2")
 }
